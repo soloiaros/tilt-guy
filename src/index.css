@@ -29,6 +29,7 @@ body {
 }
 
 .app {
+  position: relative;
   height: 100svh;
   height: 100dvh;
   display: flex;
@@ -68,4 +69,22 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.tilt-enable {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: max(48px, env(safe-area-inset-bottom));
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
 }
