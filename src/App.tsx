@@ -2,24 +2,29 @@ import { Layout, Fit, Alignment, useRive } from '@rive-app/react-webgl2'
 
 function App() {
   const { RiveComponent } = useRive({
-    src: 'https://cdn.rive.app/animations/vehicles.riv',
-    stateMachines: 'bumpy',
+    src: '/tilting_guy.riv',
+    stateMachines: 'State Machine 1',
     autoplay: true,
     layout: new Layout({
       fit: Fit.Contain,
-      alignment: Alignment.Center,
+      alignment: Alignment.BottomCenter,
     }),
   })
 
   return (
     <main className="app">
+      <h1 className="headline">
+        Oi oi,
+        <br />
+        hello
+        <br />
+        there <span className="muted">my</span>
+        <br />
+        <span className="muted">friend</span>
+      </h1>
       <div className="rive-stage">
         <RiveComponent />
       </div>
-      <p className="hint">
-        Drag the jeep to bounce it. Replace the <code>src</code> in{' '}
-        <code>src/App.tsx</code> with a local file from <code>public/</code>.
-      </p>
     </main>
   )
 }
