@@ -36,7 +36,7 @@ export function useGyroTilt(tiltX: StateMachineInput | null) {
 
     const onOrientation = (event: DeviceOrientationEvent) => {
       if (event.gamma == null) return
-      targetRef.current = gammaToTiltX(event.gamma)
+      targetRef.current = -gammaToTiltX(event.gamma)
     }
 
     window.addEventListener('deviceorientation', onOrientation)
