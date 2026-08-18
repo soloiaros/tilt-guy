@@ -1,5 +1,4 @@
 import { Layout, Fit, Alignment, useRive } from '@rive-app/react-webgl2'
-import './App.css'
 
 function App() {
   const { RiveComponent } = useRive({
