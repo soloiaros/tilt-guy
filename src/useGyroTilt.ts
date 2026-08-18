@@ -13,7 +13,7 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function gammaToTiltX(gamma: number) {
-  return clamp((gamma / TILT_DEGREES) * 100, -100, 100)
+  return clamp((gamma / TILT_DEGREES) * 150, -100, 100)
 }
 
 function needsOrientationPermission() {

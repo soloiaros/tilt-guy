@@ -4,7 +4,9 @@
   --bg: #f5f5f5;
   --pad: 24px;
   /* Canvas width vs the stage. Raise to crop more artboard side padding. */
-  --rive-width: 140%;
+  --rive-width: 170%;
+  /* How far the illustration continues below the screen / URL bar. */
+  --rive-bottom-overhang: 12vh;
 }
 
 * {
@@ -14,7 +16,8 @@
 html,
 body,
 #root {
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
   margin: 0;
   overflow: hidden;
   padding: 0;
@@ -30,12 +33,12 @@ body {
 
 .app {
   position: relative;
-  height: 100svh;
-  height: 100dvh;
+  height: 100vh;
+  height: 100lvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: max(16px, env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);
+  padding: max(16px, env(safe-area-inset-top)) 0 0;
 }
 
 .headline {
@@ -61,7 +64,7 @@ body {
 
 .rive-frame {
   width: var(--rive-width);
-  height: 100%;
+  height: calc(100% + var(--rive-bottom-overhang));
   margin-inline: calc((100% - var(--rive-width)) / 2);
 }
 
