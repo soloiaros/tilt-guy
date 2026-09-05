@@ -1,14 +1,16 @@
+/* tokens */
 :root {
   --ink: #111111;
   --muted: #c8c8c8;
   --bg: #f5f5f5;
   --pad: 24px;
-  /* Canvas width vs the stage. Raise to crop more artboard side padding. */
+  /* width */
   --rive-width: 170%;
-  /* How far the illustration continues below the screen / URL bar. */
+  /* overhang */
   --rive-bottom-overhang: 12vh;
 }
 
+/* reset */
 * {
   box-sizing: border-box;
 }
@@ -26,11 +28,17 @@ body,
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family:
+    Inter,
+    'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* page */
 .app {
   position: relative;
   height: 100vh;
@@ -38,14 +46,22 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: max(16px, env(safe-area-inset-top)) 0 0;
+  padding: max(
+    16px,
+    env(safe-area-inset-top)
+  ) 0 0;
 }
 
+/* headline */
 .headline {
   margin: 8px 0 0;
   padding: 0 var(--pad);
   max-width: 12ch;
-  font-size: clamp(2.6rem, 13.5vw, 4.25rem);
+  font-size: clamp(
+    2.6rem,
+    13.5vw,
+    4.25rem
+  );
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.03em;
@@ -56,6 +72,7 @@ body {
   color: var(--muted);
 }
 
+/* stage */
 .rive-stage {
   flex: 1;
   min-height: 0;
@@ -64,8 +81,12 @@ body {
 
 .rive-frame {
   width: var(--rive-width);
-  height: calc(100% + var(--rive-bottom-overhang));
-  margin-inline: calc((100% - var(--rive-width)) / 2);
+  height: calc(
+    100% + var(--rive-bottom-overhang)
+  );
+  margin-inline: calc(
+    (100% - var(--rive-width)) / 2
+  );
 }
 
 .rive-frame canvas {
@@ -74,13 +95,17 @@ body {
   height: 100%;
 }
 
+/* prompt */
 .tilt-enable {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: max(48px, env(safe-area-inset-bottom));
+  padding-bottom: max(
+    48px,
+    env(safe-area-inset-bottom)
+  );
   border: 0;
   background: transparent;
   color: var(--ink);

@@ -1,7 +1,14 @@
-import { Layout, Fit, Alignment, useRive, useStateMachineInput } from '@rive-app/react-webgl2'
+import {
+  Layout,
+  Fit,
+  Alignment,
+  useRive,
+  useStateMachineInput,
+} from '@rive-app/react-webgl2'
 import { useGyroTilt } from './useGyroTilt'
 
 function App() {
+  // rive
   const { rive, setCanvasRef, setContainerRef } = useRive({
     src: '/tilting_guy.riv',
     stateMachines: 'State Machine 1',
@@ -12,11 +19,18 @@ function App() {
     }),
   })
 
-  const tiltX = useStateMachineInput(rive, 'State Machine 1', 'tiltX', 0)
+  // tilt
+  const tiltX = useStateMachineInput(
+    rive,
+    'State Machine 1',
+    'tiltX',
+    0,
+  )
   const { needsTap, enableTilt } = useGyroTilt(tiltX)
 
   return (
     <main className="app">
+      {/* headline */}
       <h1 className="headline">
         Oi Oi,
         <br />
@@ -26,13 +40,21 @@ function App() {
         <br />
         <span className="muted">FRIEND</span>
       </h1>
+
+      {/* stage */}
       <div className="rive-stage">
         <div className="rive-frame" ref={setContainerRef}>
           <canvas ref={setCanvasRef} />
         </div>
       </div>
+
+      {/* prompt */}
       {needsTap && (
-        <button className="tilt-enable" type="button" onClick={enableTilt}>
+        <button
+          className="tilt-enable"
+          type="button"
+          onClick={enableTilt}
+        >
           Tap to enable tilt
         </button>
       )}
