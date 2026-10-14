@@ -11,8 +11,10 @@
   },
   "dependencies": {
     "@rive-app/react-webgl2": "^4.32.0",
+    "motion": "^14.2.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-icons": "^5.7.0"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
