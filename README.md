@@ -10,6 +10,12 @@ npm run build
 npm run preview
 ```
 
+## Deploy to Cloudflare
+
+Run `npm run deploy` to build and deploy the site to https://links.aauburn.com.
+The Cloudflare account and custom domain are configured in `wrangler.jsonc`.
+Sign in with `npx wrangler login` before deploying from a new machine.
+
 ## Using your own `.riv` file
 
 1. Put the file in `public/`, e.g. `public/gyro.riv`.

@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "giroscopepage",
+  "account_id": "fd75e45889c3e4480b8ccee44f51156a",
+  "compatibility_date": "2026-10-14",
+  "assets": {
+    "directory": "./dist"
+  },
+  "routes": [
+    { "pattern": "links.aauburn.com", "custom_domain": true }
+  ]
+}
