@@ -31,13 +31,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid #747474; outline-offs
 }
 .bio-area { position: relative; flex: 0 0 auto; margin-inline: 26px; }
 .bio-overview { display: flex; flex-direction: column; gap: 26px; }
-.intro { min-width: 0; container-type: inline-size; }
+.intro { min-width: 0; container-type: inline-size; padding: 32px 18px; margin: -32px -18px; }
 .name { margin: 0; font-size: 29.8cqw; font-weight: 800; line-height: 0.98; letter-spacing: -0.065em; }
-.name-button { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; letter-spacing: inherit; line-height: inherit; touch-action: none; }
-.name-word { display: block; white-space: nowrap; }
-.remix-letter { position: relative; display: inline-block; }
-.letter-measure { opacity: 0; pointer-events: none; }
-.letter-art { position: absolute; top: 0; left: 50%; translate: -50% 0; width: max-content; pointer-events: none; transform-origin: 50% 65%; }
+.name-button { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; letter-spacing: inherit; line-height: inherit; touch-action: none; appearance: none; overflow: visible; }
+.name-word { display: block; white-space: nowrap; padding-block: 0.36em; margin-block: -0.36em; }
+.remix-letter { position: relative; display: inline-block; overflow: visible; touch-action: none; }
+.letter-measure, .letter-rest { pointer-events: none; }
+.letter-measure { visibility: hidden; }
+.letter-rest { position: absolute; inset: 0 0 auto; text-align: center; }
+.letter-rest--hidden { visibility: hidden; }
+.letter-art { position: absolute; top: 0; left: 50%; z-index: 1; translate: -50% 0; width: max-content; pointer-events: none; transform-origin: 50% 65%; }
 .letter-art--ribbon { font-family: Pacifico, cursive; font-weight: 400; font-size: 0.93em; line-height: 1.04; text-shadow: 1px 2px 0 #ffffff; }
 .letter-art--doodle { font-family: 'Rubik Doodle Shadow', sans-serif; font-weight: 400; }
 .letter-art--editorial { font-family: 'DM Serif Display', serif; font-weight: 400; font-style: italic; font-size: 1.09em; line-height: 0.9; }

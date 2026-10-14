@@ -20,8 +20,9 @@ export function RemixName({ paused }: { paused: boolean }) {
   const sequence = useRef(0)
   const pointerType = useRef('mouse')
   const hovered = useRef(new Set<number>())
-  const drag = useRef<{ pointerId: number; x: number; y: number; moved: boolean; letter: number | null } | null>(null)
+  const drag = useRef<{ pointerId: number; x: number; y: number; sampleX: number; sampleY: number; moved: boolean; letter: number | null } | null>(null)
   const stopDrag = useRef<(() => void) | null>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
   const ignoreClickUntil = useRef(0)
   const lastInteraction = useRef(0)
   const lastAmbient = useRef(-1)
@@ -72,10 +73,22 @@ export function RemixName({ paused }: { paused: boolean }) {
   }, [fontsReady, restore])
 
   const letterFromPoint = useCallback((x: number, y: number) => {
-    const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-letter]')
-    if (!hit) return null
-    const index = Number(hit.dataset.letter)
-    return Number.isNaN(index) ? null : index
+    const nodes = buttonRef.current?.querySelectorAll<HTMLElement>('[data-letter]')
+    if (!nodes) return null
+    let nearest: number | null = null
+    let nearestDistance = 36
+    for (const node of nodes) {
+      const rect = node.getBoundingClientRect()
+      if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return Number(node.dataset.letter)
+      const closestX = Math.max(rect.left, Math.min(x, rect.right))
+      const closestY = Math.max(rect.top, Math.min(y, rect.bottom))
+      const distance = Math.hypot(x - closestX, y - closestY)
+      if (distance < nearestDistance) {
+        nearestDistance = distance
+        nearest = Number(node.dataset.letter)
+      }
+    }
+    return nearest
   }, [])
 
   const scrub = useCallback((index: number | null) => {
@@ -91,6 +104,25 @@ export function RemixName({ paused }: { paused: boolean }) {
     lastInteraction.current = performance.now()
     remix(index)
   }, [remix, restore])
+
+  const track = useCallback((x: number, y: number) => {
+    const state = drag.current
+    if (!state) return
+    if (!state.moved) {
+      const dx = x - state.x
+      const dy = y - state.y
+      if (dx * dx + dy * dy < 100) return
+      state.moved = true
+    }
+    const x0 = state.sampleX
+    const y0 = state.sampleY
+    const steps = Math.max(1, Math.ceil(Math.hypot(x - x0, y - y0) / 10))
+    for (let step = 1; step <= steps; step++) {
+      scrub(letterFromPoint(x0 + (x - x0) * step / steps, y0 + (y - y0) * step / steps))
+    }
+    state.sampleX = x
+    state.sampleY = y
+  }, [letterFromPoint, scrub])
 
   useEffect(() => {
     if (paused || reducedMotion) return
@@ -131,50 +163,121 @@ export function RemixName({ paused }: { paused: boolean }) {
     }
   }, [paused, reducedMotion, remix])
 
+  useEffect(() => {
+    const node = buttonRef.current
+    if (!node) return
+    const point = (touch: Touch) => ({ x: touch.clientX, y: touch.clientY })
+    const onStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) return
+      event.preventDefault()
+      pointerType.current = 'touch'
+      stopDrag.current?.()
+      const { x, y } = point(event.touches[0])
+      const state = { pointerId: event.touches[0].identifier, x, y, sampleX: x, sampleY: y, moved: false, letter: null as number | null }
+      drag.current = state
+      const finish = (cancel: boolean) => {
+        if (drag.current !== state) return
+        const moved = state.moved
+        drag.current = null
+        if (stopDrag.current === finish) stopDrag.current = null
+        if (moved && state.letter != null) {
+          hovered.current.delete(state.letter)
+          restore(state.letter, 800)
+        } else if (!moved && !cancel) {
+          const index = letterFromPoint(state.x, state.y)
+          if (index != null) {
+            lastInteraction.current = performance.now()
+            remix(index, 3500)
+          }
+        }
+        ignoreClickUntil.current = performance.now() + 700
+      }
+      const onMove = (move: TouchEvent) => {
+        const touch = Array.from(move.touches).find((item) => item.identifier === state.pointerId)
+        if (!touch || drag.current !== state) return
+        move.preventDefault()
+        track(touch.clientX, touch.clientY)
+      }
+      const clear = () => {
+        node.removeEventListener('touchmove', onMove)
+        node.removeEventListener('touchend', onEnd)
+        node.removeEventListener('touchcancel', onCancel)
+      }
+      const onEnd = (end: TouchEvent) => {
+        if (!Array.from(end.changedTouches).some((item) => item.identifier === state.pointerId)) return
+        end.preventDefault()
+        clear()
+        finish(false)
+      }
+      const onCancel = (end: TouchEvent) => {
+        if (!Array.from(end.changedTouches).some((item) => item.identifier === state.pointerId)) return
+        clear()
+        finish(true)
+      }
+      stopDrag.current = () => {
+        clear()
+        finish(true)
+      }
+      node.addEventListener('touchmove', onMove, { passive: false })
+      node.addEventListener('touchend', onEnd)
+      node.addEventListener('touchcancel', onCancel)
+    }
+    node.addEventListener('touchstart', onStart, { passive: false })
+    return () => {
+      node.removeEventListener('touchstart', onStart)
+      stopDrag.current?.()
+    }
+  }, [letterFromPoint, remix, restore, track])
+
   return (
     <h1 className="name" aria-label="Archie Auburn">
       <button
+        ref={buttonRef}
         className="name-button"
         aria-label="Archie Auburn. Play with the letters."
         onPointerDown={(event) => {
           pointerType.current = event.pointerType
+          if (event.pointerType === 'touch') return
           if (event.pointerType === 'mouse' && window.matchMedia(finePointer).matches) return
           stopDrag.current?.()
-          const state = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false, letter: null as number | null }
+          const state = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, sampleX: event.clientX, sampleY: event.clientY, moved: false, letter: null as number | null }
           drag.current = state
+          try { event.currentTarget.setPointerCapture(event.pointerId) } catch { /* The pointer can already be gone. */ }
           const onMove = (move: PointerEvent) => {
-            if (move.pointerId !== state.pointerId) return
-            if (!state.moved) {
-              const dx = move.clientX - state.x
-              const dy = move.clientY - state.y
-              if (dx * dx + dy * dy < 100) return
-              state.moved = true
-              scrub(letterFromPoint(state.x, state.y))
-            }
-            scrub(letterFromPoint(move.clientX, move.clientY))
+            if (move.pointerId !== state.pointerId || drag.current !== state) return
+            track(move.clientX, move.clientY)
           }
-          const detach = () => {
+          const detach = (cancel: boolean) => {
             window.removeEventListener('pointermove', onMove)
-            window.removeEventListener('pointerup', finish)
-            window.removeEventListener('pointercancel', finish)
+            window.removeEventListener('pointerup', onUp)
+            window.removeEventListener('pointercancel', onCancel)
             if (drag.current === state) drag.current = null
-            if (stopDrag.current === detach) stopDrag.current = null
+            if (stopDrag.current === stop) stopDrag.current = null
             if (state.moved && state.letter != null) {
               hovered.current.delete(state.letter)
               restore(state.letter, 800)
-              state.letter = null
+            } else if (!state.moved && !cancel) {
+              const index = letterFromPoint(state.x, state.y)
+              if (index != null) {
+                lastInteraction.current = performance.now()
+                remix(index, 3500)
+              }
             }
+            ignoreClickUntil.current = performance.now() + 700
           }
-          const finish = (end: PointerEvent) => {
+          const onUp = (end: PointerEvent) => {
             if (end.pointerId !== state.pointerId) return
-            const dragged = state.moved || end.type === 'pointercancel'
-            detach()
-            if (dragged) ignoreClickUntil.current = performance.now() + 500
+            detach(false)
           }
-          stopDrag.current = detach
+          const onCancel = (end: PointerEvent) => {
+            if (end.pointerId !== state.pointerId) return
+            detach(true)
+          }
+          const stop = () => detach(true)
+          stopDrag.current = stop
           window.addEventListener('pointermove', onMove)
-          window.addEventListener('pointerup', finish)
-          window.addEventListener('pointercancel', finish)
+          window.addEventListener('pointerup', onUp)
+          window.addEventListener('pointercancel', onCancel)
         }}
         onClick={(event) => {
           if (performance.now() < ignoreClickUntil.current) return
@@ -216,34 +319,34 @@ export function RemixName({ paused }: { paused: boolean }) {
                   }}
                 >
                   <span className="letter-measure">{letter}</span>
+                  <span className={`letter-rest${selected ? ' letter-rest--hidden' : ''}`}>{letter}</span>
                   <AnimatePresence initial={false}>
-                    <motion.span
-                      key={selected?.key ?? 'original'}
-                      className={`letter-art ${selected ? `letter-art--${selected.style}` : ''}`}
-                      style={{ color: selected?.color, zIndex: selected ? 2 : 1 }}
-                      initial={{
-                        opacity: 0,
-                        y: reducedMotion ? 0 : `${(selected?.lift ?? 1) * 26}%`,
-                        scale: reducedMotion ? 1 : 0.8,
-                        rotate: reducedMotion ? 0 : (selected?.rotation ?? 0) - (selected?.lift ?? 1) * 6,
-                        filter: reducedMotion ? 'none' : 'blur(8px)',
-                      }}
-                      animate={{ opacity: 1, y: 0, scale: 1, rotate: selected?.rotation ?? 0, filter: 'blur(0px)' }}
-                      exit={{
-                        opacity: 0,
-                        y: reducedMotion ? 0 : `${(selected?.lift ?? 1) * -20}%`,
-                        scale: reducedMotion ? 1 : 1.08,
-                        filter: reducedMotion ? 'none' : 'blur(6px)',
-                        transition: { duration: reducedMotion ? 0 : 0.22, ease: [0.4, 0, 1, 1] },
-                      }}
-                      transition={{
-                        type: 'spring',
-                        duration: reducedMotion ? 0 : 0.52,
-                        bounce: 0.28,
-                        opacity: { duration: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] },
-                        filter: { duration: reducedMotion ? 0 : 0.28 },
-                      }}
-                    >{letter}</motion.span>
+                    {selected && (
+                      <motion.span
+                        key={selected.key}
+                        className={`letter-art letter-art--${selected.style}`}
+                        style={{ color: selected.color }}
+                        initial={{
+                          opacity: 0,
+                          y: reducedMotion ? 0 : `${selected.lift * 26}%`,
+                          scale: reducedMotion ? 1 : 0.8,
+                          rotate: reducedMotion ? 0 : selected.rotation - selected.lift * 6,
+                        }}
+                        animate={{ opacity: 1, y: 0, scale: 1, rotate: selected.rotation }}
+                        exit={{
+                          opacity: 0,
+                          y: reducedMotion ? 0 : `${selected.lift * -20}%`,
+                          scale: reducedMotion ? 1 : 1.08,
+                          transition: { duration: reducedMotion ? 0 : 0.22, ease: [0.4, 0, 1, 1] },
+                        }}
+                        transition={{
+                          type: 'spring',
+                          duration: reducedMotion ? 0 : 0.52,
+                          bounce: 0.28,
+                          opacity: { duration: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] },
+                        }}
+                      >{letter}</motion.span>
+                    )}
                   </AnimatePresence>
                 </span>
               )
