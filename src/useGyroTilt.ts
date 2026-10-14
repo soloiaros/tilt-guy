@@ -64,7 +64,9 @@ export function useGyroTilt(tiltX: StateMachineInput | null) {
   const tiltRef = useRef(tiltX)
   const targetRef = useRef(0)
 
-  tiltRef.current = tiltX
+  useEffect(() => {
+    tiltRef.current = tiltX
+  }, [tiltX])
 
   // media
   useEffect(() => {
